@@ -2,6 +2,11 @@
 
 **One Apple. Infinite Discoveries.**
 
+## Production
+
+The homepage is at [maluslab.tech](https://maluslab.tech/) and the laboratory is at [maluslab.tech/lab.html](https://maluslab.tech/lab.html).
+Run `npm test` and `npm run build` before pushing to `main`. Vercel uses `npm ci` and publishes the generated `dist` directory. Keep credentials in local environment files.
+
 MALUS is a local, browser-based rigid-body laboratory. It opens with a glass cup 10 m above a horizontal platform in Earth gravity. No account, backend or external API key is required.
 
 ## Run locally
