@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="830" viewBox="219 112 830 830">
+<title>MALUS</title>
+<style>
+@media(prefers-reduced-motion:no-preference){
+#loading:target .spark{transform-origin:991px 508px;animation:shine 1.4s ease-in-out infinite}
+#loading:target .arc{stroke-dasharray:1;animation:sweep 1.2s ease-out}
+@keyframes shine{50%{transform:scale(.72);opacity:.55}}
+@keyframes sweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+</style>
+<g id="loading">
+<path fill="#fff" d="M655 323Q639 132 873 113C842 284 718 251 655 323Z"/>
+<path fill="#00eff4" d="M335 408 624 267 633 272C628 359 641 387 655 365Q681 321 734 306L920 408 630 557Z"/>
+<path fill="#00eff4" d="M630 560 610 560 513 610 421 478 321 425V783L421 839V657L494 760 540 724V889L630 941Z"/>
+<path fill="#0660ff" d="M630 560 737 613 832 479 933 425V783L834 839V657L762 760 717 726V889L630 941Z"/>
+<path d="M320 667C213 736 198 798 382 798C568 798 797 755 949 654C1031 599 1044 556 1003 527" fill="none" stroke="#020914" stroke-width="26" clip-path="url(#faces)"/>
+<clipPath id="faces"><path d="M321 619H933V834H321Z"/></clipPath>
+<path class="arc" pathLength="1" d="M320 667C213 736 198 798 382 798C568 798 797 755 949 654C1031 599 1044 556 1003 527" fill="none" stroke="#00eff4" stroke-width="17"/>
+<path class="spark" fill="white" d="M989 466Q994 503 1034 506Q997 512 994 551Q986 514 949 511Q987 505 989 466Z"/>
+</g></svg>

@@ -1,0 +1,642 @@
+import { create } from "zustand";
+export const languages = {
+  en: "English",
+  az: "Azərbaycan dili",
+  ru: "Русский",
+  tr: "Türkçe",
+};
+export type Locale = keyof typeof languages;
+const columns = { en: -1, az: 0, ru: 1, tr: 2 };
+const storageKey = "RealityOS.language";
+const translations: Record<string, [string, string, string]> = {
+  "AI provider": ["AI xidməti", "Сервис ИИ", "Yapay zekâ hizmeti"],
+  "Offline physics": ["Oflayn fizika", "Физика офлайн", "Çevrimdışı fizik"],
+
+  "Free chat": ["Pulsuz söhbət", "Бесплатный чат", "Ücretsiz sohbet"],
+  "Get a free API key": [
+    "Pulsuz API açarı al",
+    "Получить бесплатный API-ключ",
+    "Ücretsiz API anahtarı al",
+  ],
+  "Use for this chat": [
+    "Bu söhbət üçün istifadə et",
+    "Использовать в этом чате",
+    "Bu sohbette kullan",
+  ],
+  "Forget key": ["Açarı sil", "Удалить ключ", "Anahtarı sil"],
+  "Only free models. OpenRouter receives your question and recent messages when connected.":
+    [
+      "Yalnız pulsuz modellər. Qoşulduqda sualınız və son mesajlarınız OpenRouter-ə göndərilir.",
+      "Только бесплатные модели. После подключения вопрос и последние сообщения отправляются в OpenRouter.",
+      "Yalnızca ücretsiz modeller. Bağlandığınızda sorunuz ve son mesajlarınız OpenRouter’a gönderilir.",
+    ],
+  "Include experiment readings": [
+    "Təcrübə göstəricilərini də göndər",
+    "Отправлять данные опыта",
+    "Deney verilerini de gönder",
+  ],
+  "Usage limit reached": [
+    "İstifadə limitinə çatdınız",
+    "Лимит исчерпан",
+    "Kullanım sınırına ulaştınız",
+  ],
+  "Check provider access": [
+    "AI xidmətinə girişinizi yoxlayın",
+    "Проверьте доступ к сервису ИИ",
+    "Yapay zekâ hizmetine erişiminizi kontrol edin",
+  ],
+  "Connection failed": [
+    "Cavab alınmadı. Bağlantını yoxlayıb yenidən cəhd edin.",
+    "Нет ответа. Проверьте подключение и повторите попытку.",
+    "Yanıt alınamadı. Bağlantıyı kontrol edip tekrar deneyin.",
+  ],
+  "Connect for open chat": [
+    "Sərbəst söhbət üçün AI xidmətinə qoşulun.",
+    "Для свободного общения подключите сервис ИИ.",
+    "Serbest sohbet için yapay zekâ hizmetine bağlanın.",
+  ],
+  "Explain with an example": [
+    "Misalla izah et",
+    "Объяснить на примере",
+    "Örnekle açıkla",
+  ],
+  Retry: ["Yenidən cəhd et", "Повторить", "Tekrar dene"],
+  Move: ["Yeri dəyiş", "Переместить", "Taşı"],
+  Cancel: ["Ləğv et", "Отмена", "İptal"],
+  "Loading…": ["Yüklənir…", "Загрузка…", "Yükleniyor…"],
+  "Ask about the current experiment or describe a new one.": [
+    "Təcrübə barədə sual verin və ya yeni təcrübəni təsvir edin.",
+    "Спросите об опыте или опишите новый.",
+    "Deney hakkında sorun veya yeni bir deney tanımlayın.",
+  ],
+  "Check AI answers against the measurements.": [
+    "AI cavablarını ölçmələrlə yoxlayın.",
+    "Сверяйте ответы ИИ с измерениями.",
+    "AI yanıtlarını ölçümlerle kontrol edin.",
+  ],
+  "Gravity attracts masses. In this simulation it accelerates objects downward.":
+    [
+      "Kütləsi olan cisimlər bir-birini cəzb edir. Burada cazibə cismə aşağıya doğru təcil verir.",
+      "Тела притягиваются. Здесь гравитация ускоряет тело вниз.",
+      "Cisimler birbirini çeker. Burada yerçekimi cisme aşağı yönlü ivme verir.",
+    ],
+  "Friction opposes relative sliding between surfaces.": [
+    "Sürtünmə səthlərin bir-birinə nəzərən sürüşməsinə qarşı yönəlir.",
+    "Трение направлено против относительного скольжения поверхностей.",
+    "Sürtünme yüzeylerin birbirine göre kaymasına karşı koyar.",
+  ],
+  "Try rephrasing your question.": [
+    "Sualı başqa cür yaza bilərsiniz?",
+    "Можете переформулировать вопрос?",
+    "Soruyu başka türlü yazabilir misiniz?",
+  ],
+  Tools: ["Alətlər", "Инструменты", "Araçlar"],
+  Incline: ["Maili səth", "Наклон", "Eğik düzlem"],
+  Thermal: ["İstilik", "Тепло", "Isı"],
+  Buoyancy: ["Üzmə", "Плавучесть", "Kaldırma"],
+  Fracture: ["Sınma", "Разрушение", "Kırılma"],
+  "Scan object": ["Obyekti skan et", "Сканирование", "Nesneyi tara"],
+  "Import mesh": ["3D model idxalı", "Импорт 3D", "3B model al"],
+  "Parallel realities": [
+    "Paralel reallıqlar",
+    "Параллельные миры",
+    "Paralel gerçeklikler",
+  ],
+  Timelines: ["Zaman xətləri", "Временные линии", "Zaman çizelgeleri"],
+  Analysis: ["Təhlil", "Анализ", "Analiz"],
+  Dynamics: ["Dinamika", "Динамика", "Dinamik"],
+  Acceleration: ["Təcil", "Ускорение", "İvme"],
+  Force: ["Qüvvə", "Сила", "Kuvvet"],
+  Temperature: ["Temperatur", "Температура", "Sıcaklık"],
+  Heat: ["İstilik miqdarı", "Теплота", "Isı"],
+  Expansion: ["Genişlənmə", "Расширение", "Genleşme"],
+  Submerged: ["Batmış həcm", "Объём под водой", "Batan hacim"],
+  "Normal force": ["Dayaq reaksiyası", "Реакция опоры", "Normal kuvvet"],
+  Stress: ["Gərginlik", "Напряжение", "Gerilme"],
+  "Period ≈": ["Period ≈", "Период ≈", "Periyot ≈"],
+  angle: ["Bucaq", "Угол", "Açı"],
+  staticMu: ["Statik sürtünmə", "Трение покоя", "Statik sürtünme"],
+  length: ["Sapın uzunluğu", "Длина нити", "İp uzunluğu"],
+  stretch: ["İlkin yerdəyişmə", "Смещение", "İlk uzama"],
+  damping: ["Sönmə", "Затухание", "Sönüm"],
+  temp: ["İlkin temperatur", "Начальная температура", "İlk sıcaklık"],
+  ambient: ["Mühit", "Среда", "Ortam"],
+  transfer: ["İstilik ötürülməsi", "Теплообмен", "Isı aktarımı"],
+  power: ["Güc", "Мощность", "Güç"],
+  fluid: ["Maye sıxlığı", "Плотность жидкости", "Sıvı yoğunluğu"],
+  stop: ["Dayanma yolu", "Путь торможения", "Durma mesafesi"],
+  area: ["Təmas sahəsi", "Площадь контакта", "Temas alanı"],
+  "Wind X": ["Külək X", "Ветер X", "Rüzgâr X"],
+  "Educational estimate": [
+    "Tədris üçün təxmini model",
+    "Учебная оценка",
+    "Eğitim amaçlı tahmin",
+  ],
+  "Box approximation": ["Düzbucaqlı model", "Модель бруска", "Kutu yaklaşımı"],
+  "Camera unavailable": [
+    "Kamera əlçatan deyil",
+    "Камера недоступна",
+    "Kamera kullanılamıyor",
+  ],
+  Camera: ["Kamera", "Камера", "Kamera"],
+  Capture: ["Şəkil çək", "Снять", "Çek"],
+  "Upload images": ["Şəkil yüklə", "Загрузить фото", "Fotoğraf yükle"],
+  "Reference width": ["Məlum en", "Известная ширина", "Bilinen genişlik"],
+  "Shape estimate": ["Təxmini forma", "Оценка формы", "Tahmini şekil"],
+  Mask: ["Maska", "Маска", "Maske"],
+  "Plain background": [
+    "Sadə fonda ön və yan görünüşləri seçin",
+    "Выберите вид спереди и сбоку на однотонном фоне",
+    "Düz zeminde ön ve yan görünüş seçin",
+  ],
+  "Embedded files only": [
+    "GLB, daxili resurslu GLTF, OBJ və STL",
+    "GLB, автономный GLTF, OBJ и STL",
+    "GLB, gömülü GLTF, OBJ ve STL",
+  ],
+  Assumptions: [
+    "Material, sıxlıq və kütlə fərziyyədir. Ölçüləri yoxlayın.",
+    "Материал, плотность и масса условны. Проверьте размеры.",
+    "Malzeme, yoğunluk ve kütle varsayımdır. Boyutları kontrol edin.",
+  ],
+  "Import failed": [
+    "İdxal alınmadı",
+    "Ошибка импорта",
+    "İçe aktarma başarısız",
+  ],
+  "Camera overlay": [
+    "Kamera üzərində əl ilə yerləşdirmək üçün toxunun. Səth izlənmir.",
+    "Коснитесь для размещения поверх камеры. Без отслеживания поверхности.",
+    "Kamera üzerine yerleştirmek için dokunun. Yüzey takip edilmez.",
+  ],
+  Example: ["Nümunə", "Пример", "Örnek"],
+  Insert: ["Daxil et", "Вставить", "Ekle"],
+  Apply: ["Tətbiq et", "Применить", "Uygula"],
+  "Remove law": ["Qanunu sil", "Удалить закон", "Yasayı kaldır"],
+  Equation: ["Tənlik", "Уравнение", "Denklem"],
+  "Local assistant": [
+    "Yerli köməkçi · Hazır mövzular və polad kürə üçün düşmə əmrləri",
+    "Локальный помощник · Темы и команды падения стального шара",
+    "Yerel yardımcı · Konular ve çelik küre düşürme komutları",
+  ],
+  "Choose a topic": ["Mövzu seçin", "Выберите тему", "Konu seçin"],
+  "Bounce answer": [
+    "Sıçrayış bərpa əmsalından asılıdır.",
+    "Отскок зависит от коэффициента восстановления.",
+    "Sekme geri kazanım katsayısına bağlıdır.",
+  ],
+  "Mass answer": [
+    "Vakuumda sərbəst düşmə təcili kütlədən asılı deyil.",
+    "В вакууме ускорение падения не зависит от массы.",
+    "Vakumda düşme ivmesi kütleden bağımsızdır.",
+  ],
+  Branch: ["Yeni qol", "Ветвь", "Yeni dal"],
+  Original: ["İlkin vəziyyət", "Оригинал", "Başlangıç"],
+  Compare: ["Müqayisə et", "Сравнить", "Karşılaştır"],
+  "Branch hint": [
+    "Cari kadrı saxlayın, parametrləri dəyişin və müqayisə üçün buraya qayıdın.",
+    "Сохраните кадр, измените параметры и вернитесь для сравнения.",
+    "Kareyi kaydedin, ayarları değiştirin ve karşılaştırmak için dönün.",
+  ],
+  "Custom material": ["Fərdi material", "Свой материал", "Özel malzeme"],
+  Liquid: ["Maye payı", "Доля жидкости", "Sıvı oranı"],
+  "Low confidence": [
+    "Etibarlılıq aşağıdır",
+    "Низкая уверенность",
+    "Düşük güven",
+  ],
+  "Numerical error": ["Ədədi xəta", "Численная ошибка", "Sayısal hata"],
+  "Earth / Mars": ["Yer / Mars", "Земля / Марс", "Dünya / Mars"],
+  "Drop 2 kg 50 m Mars": [
+    "Mars · 2 kq · 50 m",
+    "Марс · 2 кг · 50 м",
+    "Mars · 2 kg · 50 m",
+  ],
+  "Profile name": ["Profil adı", "Имя профиля", "Profil adı"],
+  Color: ["Rəng", "Цвет", "Renk"],
+  "Branch name": ["Qolun adı", "Имя ветви", "Dal adı"],
+  "Before impact": [
+    "Sınmadan əvvəlki kadrı seçin",
+    "Выберите кадр до разрушения",
+    "Kırılmadan önceki kareyi seçin",
+  ],
+  Open: ["Aç", "Открыть", "Aç"],
+  Threshold: ["Kontur həddi", "Порог маски", "Maske eşiği"],
+  Rebuild: ["Yenidən qur", "Перестроить", "Yeniden oluştur"],
+  "Default size": ["Şərti ölçü", "Условный размер", "Varsayılan ölçü"],
+  Calibrated: [
+    "En üzrə kalibrlənib",
+    "Калибровка по ширине",
+    "Genişliğe göre kalibre edildi",
+  ],
+  Marker: ["Nişanı izlə", "Отслеживать метку", "İşareti izle"],
+  "Marker help": [
+    "Parlaq çəhrayı düzbucaqlını kameraya göstərin",
+    "Покажите камере ярко-розовый прямоугольник",
+    "Kameraya parlak pembe dikdörtgen gösterin",
+  ],
+  "Aim at a surface": [
+    "Kameranı səthə yönəldin və halqa görünəndə toxunun",
+    "Наведите камеру на поверхность и коснитесь кольца",
+    "Yüzeye yöneltip halkaya dokunun",
+  ],
+  Surface: ["Səth", "Поверхность", "Yüzey"],
+  Send: ["Göndər", "Отправить", "Gönder"],
+  "Local AI": ["Yerli AI", "Локальная ИИ-модель", "Yerel yapay zekâ"],
+  "Local tutor": [
+    "Cari təcrübə barədə soruşun və ya yeni təcrübə təsvir edin. Yerli AI brauzerin modelindən və ya kompüterdəki Ollama xidmətindən istifadə edir.",
+    "Задайте вопрос об опыте или опишите новый. Локальный ИИ использует модель браузера или Ollama на компьютере.",
+    "Deney hakkında sorun veya yeni bir deney tanımlayın. Yerel yapay zekâ tarayıcı modelini ya da Ollama hizmetini kullanır.",
+  ],
+  "Model unavailable": [
+    "Yerli model əlçatan deyil. Hesablamalar işləyir.",
+    "Локальная модель недоступна. Расчёты работают.",
+    "Yerel model yok. Hesaplamalar çalışıyor.",
+  ],
+  Language: ["Dil", "Язык", "Dil"],
+  Settings: ["Parametrlər", "Настройки", "Ayarlar"],
+  Close: ["Bağla", "Закрыть", "Kapat"],
+  Objects: ["Obyektlər", "Объекты", "Nesneler"],
+  Inspector: ["Xassələr", "Инспектор", "Denetçi"],
+  "Close Objects": [
+    "Obyektlər panelini bağla",
+    "Закрыть объекты",
+    "Nesneleri kapat",
+  ],
+  "Close Inspector": [
+    "Xassələr panelini bağla",
+    "Закрыть инспектор",
+    "Denetçiyi kapat",
+  ],
+  "Add object": ["Obyekt əlavə et", "Добавить объект", "Nesne ekle"],
+  Show: ["Göstər", "Показать", "Göster"],
+  Hide: ["Gizlət", "Скрыть", "Gizle"],
+  "Ground plane": ["Yer səthi", "Поверхность", "Zemin"],
+  Experiments: ["Təcrübələr", "Эксперименты", "Deneyler"],
+  "Free fall": ["Sərbəst düşmə", "Падение", "Serbest düşüş"],
+  "Projectile motion": ["Atış hərəkəti", "Полёт тела", "Atış hareketi"],
+  Collision: ["Toqquşma", "Столкновение", "Çarpışma"],
+  "Free Fall Experiment": [
+    "Sərbəst düşmə təcrübəsi",
+    "Свободное падение",
+    "Serbest düşüş deneyi",
+  ],
+  "Projectile Motion": [
+    "Atılmış cismin hərəkəti",
+    "Движение брошенного тела",
+    "Atış hareketi",
+  ],
+  "Elastic Collision": [
+    "Elastik toqquşma",
+    "Упругое столкновение",
+    "Esnek çarpışma",
+  ],
+  Environment: ["Mühit", "Среда", "Ortam"],
+  Planet: ["Planet", "Планета", "Gezegen"],
+  Earth: ["Yer", "Земля", "Dünya"],
+  Moon: ["Ay", "Луна", "Ay"],
+  Mars: ["Mars", "Марс", "Mars"],
+  Mercury: ["Merkuri", "Меркурий", "Merkür"],
+  Venus: ["Venera", "Венера", "Venüs"],
+  Jupiter: ["Yupiter", "Юпитер", "Jüpiter"],
+  Saturn: ["Saturn", "Сатурн", "Satürn"],
+  Uranus: ["Uran", "Уран", "Uranüs"],
+  Neptune: ["Neptun", "Нептун", "Neptün"],
+  Pluto: ["Pluton", "Плутон", "Plüton"],
+  "Zero gravity": ["Cazibəsiz mühit", "Нулевая гравитация", "Sıfır yer çekimi"],
+  Custom: ["Fərdi", "Свои параметры", "Özel"],
+  World: ["Mühit", "Среда", "Ortam"],
+  Object: ["Obyekt", "Объект", "Nesne"],
+  Gravity: ["Cazibə", "Гравитация", "Yer çekimi"],
+  "Air density": ["Hava sıxlığı", "Плотность воздуха", "Hava yoğunluğu"],
+  "Switch to vacuum": ["Vakuuma keç", "Перейти в вакуум", "Vakuma geç"],
+  "Enable air resistance": [
+    "Hava müqavimətini aktiv et",
+    "Включить сопротивление воздуха",
+    "Hava direncini etkinleştir",
+  ],
+  "Gravity acts along −Y. Zero air density gives vacuum. Gas giants use a reference gravity and artificial platform.":
+    [
+      "Cazibə −Y istiqamətində təsir edir. Havanın sıxlığı sıfır olduqda mühit vakuumdur. Qaz nəhənglərində şərti cazibə qiyməti və süni platforma istifadə olunur.",
+      "Гравитация направлена вдоль −Y. Нулевая плотность воздуха означает вакуум. Для газовых гигантов используются условное значение ускорения и искусственная платформа.",
+      "Yer çekimi −Y yönündedir. Hava yoğunluğu sıfırsa ortam vakumdur. Gaz devlerinde referans çekim ivmesi ve yapay bir platform kullanılır.",
+    ],
+  "Ground contact uses the object's friction and restitution. Editing initial conditions resets playback.":
+    [
+      "Səthlə təmasda cismin sürtünmə və bərpa əmsalları tətbiq olunur. Başlanğıc şərtlərini dəyişdikdə simulyasiya sıfırlanır.",
+      "При контакте с поверхностью используются коэффициенты трения и восстановления тела. Изменение начальных условий сбрасывает симуляцию.",
+      "Zeminle temasta cismin sürtünme ve geri sekme katsayıları kullanılır. Başlangıç koşullarını değiştirmek simülasyonu sıfırlar.",
+    ],
+  "Object name": ["Obyektin adı", "Имя объекта", "Nesne adı"],
+  Duplicate: ["Surətini yarat", "Дублировать", "Çoğalt"],
+  Delete: ["Sil", "Удалить", "Sil"],
+  copy: ["surəti", "копия", "kopyası"],
+  "Physical properties": [
+    "Fiziki xassələr",
+    "Физические свойства",
+    "Fiziksel özellikler",
+  ],
+  Material: ["Material", "Материал", "Malzeme"],
+  Mass: ["Kütlə", "Масса", "Kütle"],
+  Height: ["Hündürlük", "Высота", "Yükseklik"],
+  Restitution: ["Bərpa əmsalı", "Отскок", "Geri sekme"],
+  Friction: ["Sürtünmə", "Трение", "Sürtünme"],
+  "Initial velocity": ["Başlanğıc sürəti", "Начальная скорость", "İlk hız"],
+  "Launch angle & speed": [
+    "Atış bucağı və sürəti",
+    "Угол и скорость броска",
+    "Atış açısı ve hızı",
+  ],
+  Angle: ["Bucaq", "Угол", "Açı"],
+  Speed: ["Sürət", "Скорость", "Hız"],
+  "Geometry & position": [
+    "Həndəsə və mövqe",
+    "Геометрия и положение",
+    "Geometri ve konum",
+  ],
+  Position: ["Mövqe", "Координата", "Konum"],
+  Width: ["En", "Ширина", "Genişlik"],
+  "Body height": ["Cismin hündürlüyü", "Высота тела", "Cisim yüksekliği"],
+  Depth: ["Dərinlik", "Глубина", "Derinlik"],
+  "Wall (0 solid)": [
+    "Divar (0 bütöv)",
+    "Стенка (0 сплошное)",
+    "Duvar (0 dolu)",
+  ],
+  Density: ["Sıxlıq", "Плотность", "Yoğunluk"],
+  "Material volume": ["Materialın həcmi", "Объём материала", "Malzeme hacmi"],
+  "Keep mass constant": [
+    "Kütləni sabit saxla",
+    "Сохранять массу",
+    "Kütleyi sabit tut",
+  ],
+  "Select or add an object.": [
+    "Obyekt seçin və ya əlavə edin.",
+    "Выберите или добавьте объект.",
+    "Bir nesne seçin veya ekleyin.",
+  ],
+  slider: ["sürgüsü", "ползунок", "kaydırıcısı"],
+  "Glass cup": ["Şüşə stəkan", "Стакан", "Cam bardak"],
+  "Water bottle": ["Su şüşəsi", "Бутылка воды", "Su şişesi"],
+  "Wooden cube": ["Taxta kub", "Куб из дерева", "Tahta küp"],
+  "Metal sphere": ["Metal kürə", "Металлический шар", "Metal küre"],
+  "Rubber ball": ["Rezin top", "Резиновый мяч", "Lastik top"],
+  "Rubber ball A": ["Rezin top A", "Резиновый мяч A", "Lastik top A"],
+  "Rubber ball B": ["Rezin top B", "Резиновый мяч B", "Lastik top B"],
+  Smartphone: ["Smartfon", "Смартфон", "Akıllı telefon"],
+  Book: ["Kitab", "Книга", "Kitap"],
+  Stone: ["Daş", "Камень", "Taş"],
+  Brick: ["Kərpic", "Кирпич", "Tuğla"],
+  Cylinder: ["Silindr", "Цилиндр", "Silindir"],
+  Pendulum: ["Rəqqas", "Маятник", "Sarkaç"],
+  Spring: ["Yay", "Пружина", "Yay"],
+  "Small vehicle": ["Kiçik avtomobil", "Машинка", "Küçük araç"],
+  Feather: ["Lələk", "Перо", "Tüy"],
+  Coin: ["Sikkə", "Монета", "Madeni para"],
+  Basketball: ["Basketbol topu", "Мяч для баскетбола", "Basketbol topu"],
+  Glass: ["Şüşə", "Стекло", "Cam"],
+  Aluminum: ["Alüminium", "Алюминий", "Alüminyum"],
+  Steel: ["Polad", "Сталь", "Çelik"],
+  Titanium: ["Titan", "Титан", "Titanyum"],
+  Copper: ["Mis", "Медь", "Bakır"],
+  Gold: ["Qızıl", "Золото", "Altın"],
+  Silver: ["Gümüş", "Серебро", "Gümüş"],
+  Wood: ["Taxta", "Дерево", "Ahşap"],
+  Rubber: ["Rezin", "Резина", "Kauçuk"],
+  Plastic: ["Plastik", "Пластик", "Plastik"],
+  Concrete: ["Beton", "Бетон", "Beton"],
+  Ice: ["Buz", "Лёд", "Buz"],
+  Water: ["Su", "Вода", "Su"],
+  Diamond: ["Almaz", "Алмаз", "Elmas"],
+  Ceramic: ["Keramika", "Керамика", "Seramik"],
+  "Carbon fiber": ["Karbon lifi", "Углеволокно", "Karbon fiber"],
+  "New experiment": ["Yeni təcrübə", "Новый эксперимент", "Yeni deney"],
+  Undo: ["Geri al", "Отменить", "Geri al"],
+  Redo: ["Yenidən et", "Повторить", "Yinele"],
+  "Import JSON": ["JSON faylını aç", "Импорт JSON", "JSON içe aktar"],
+  "Export JSON": ["JSON kimi ixrac et", "Экспорт JSON", "JSON dışa aktar"],
+  Import: ["İdxal", "Импорт", "İçe aktar"],
+  Export: ["İxrac", "Экспорт", "Dışa aktar"],
+  Save: ["Yadda saxla", "Сохранить", "Kaydet"],
+  Fullscreen: ["Tam ekran", "Во весь экран", "Tam ekran"],
+  View: ["Görünüş", "Вид", "Görünüm"],
+  Perspective: ["Perspektiv", "Перспектива", "Perspektif"],
+  Front: ["Öndən", "Спереди", "Önden"],
+  Top: ["Yuxarıdan", "Сверху", "Üstten"],
+  Ready: ["Hazır", "Готово", "Hazır"],
+  Running: ["İşləyir", "Запущено", "Çalışıyor"],
+  Paused: ["Fasilə", "Пауза", "Duraklatıldı"],
+  Select: ["Seç", "Выбрать", "Seç"],
+  "Move on release": [
+    "Buraxdıqda köçür",
+    "Переместить при отпускании",
+    "Bırakınca taşı",
+  ],
+  "Measure height": ["Hündürlüyü ölç", "Измерить высоту", "Yüksekliği ölç"],
+  Grid: ["Tor", "Сетка", "Izgara"],
+  Trajectory: ["Trayektoriya", "Траектория", "Yörünge"],
+  "Velocity vector": ["Sürət vektoru", "Вектор скорости", "Hız vektörü"],
+  "Reset view": ["Görünüşü sıfırla", "Сбросить вид", "Görünümü sıfırla"],
+  "Orbit · Scroll to zoom": [
+    "Fırlat · Təkərlə yaxınlaşdır",
+    "Вращение · Масштаб колёсиком",
+    "Döndür · Tekerlekle yakınlaştır",
+  ],
+  "Magnified objects": [
+    "Böyüdülmüş obyektlər",
+    "Увеличенные объекты",
+    "Büyütülmüş nesneler",
+  ],
+  "True scale": ["Həqiqi miqyas", "Реальный масштаб", "Gerçek ölçek"],
+  Impact: ["Zərbə", "Удар", "Darbe"],
+  Restart: ["Yenidən başlat", "Сначала", "Başa dön"],
+  "Step backward": ["Bir kadr geri", "Кадр назад", "Bir kare geri"],
+  "Step forward": ["Bir kadr irəli", "Кадр вперёд", "Bir kare ileri"],
+  Play: ["Başlat", "Запустить", "Başlat"],
+  Pause: ["Dayandır", "Пауза", "Duraklat"],
+  "Playback speed": [
+    "Oynatma sürəti",
+    "Скорость воспроизведения",
+    "Oynatma hızı",
+  ],
+  Timeline: ["Zaman xətti", "Шкала времени", "Zaman çizelgesi"],
+  "Magnify outside Collision (up to 25×)": [
+    "Toqquşma rejimindən kənarda böyüt (25×-dək)",
+    "Увеличивать вне режима столкновений (до 25×)",
+    "Çarpışma dışında büyüt (25× sınırı)",
+  ],
+  "Ground grid": ["Səth toru", "Сетка на поверхности", "Zemin ızgarası"],
+  "Height measurement": [
+    "Hündürlüyün ölçülməsi",
+    "Измерение высоты",
+    "Yükseklik ölçümü",
+  ],
+  "Contact shadows": ["Təmas kölgələri", "Контактные тени", "Temas gölgeleri"],
+  "One Apple. Infinite Discoveries.": [
+    "Bir alma. Sonsuz kəşflər.",
+    "Одно яблоко. Бесконечные открытия.",
+    "Bir elma. Sonsuz keşifler.",
+  ],
+  "Fixed 240 Hz · Magnification affects rendering only. Contact shapes and materials are approximations. Height uses the upright base as zero. The dashed preview assumes unobstructed vacuum flight.":
+    [
+      "Sabit tezlik 240 Hz · Böyütmə yalnız görüntüyə təsir edir. Təmas formaları və materiallar təxminidir. Hündürlük şaquli vəziyyətdə cismin alt hissəsinə görə ölçülür. Qırıq xətt vakuumda maneəsiz uçuşu göstərir.",
+      "Фиксированная частота 240 Гц · Увеличение влияет только на изображение. Формы контакта и материалы приближённые. Высота отсчитывается по основанию вертикально стоящего тела. Пунктир показывает свободный полёт в вакууме.",
+      "Sabit frekans 240 Hz · Büyütme yalnızca görüntüyü etkiler. Temas şekilleri ve malzemeler yaklaşıktır. Yükseklik dik duran cismin tabanına göre ölçülür. Kesikli çizgi vakumda engelsiz uçuşu gösterir.",
+    ],
+  "Experiment name": ["Təcrübənin adı", "Название эксперимента", "Deney adı"],
+  "Save by name": [
+    "Bu adla yadda saxla",
+    "Сохранить под этим именем",
+    "Bu adla kaydet",
+  ],
+  "Saved locally": [
+    "Cihazda saxlanılanlar",
+    "На устройстве",
+    "Cihaza kaydedilenler",
+  ],
+  "Start new experiment": [
+    "Yeni təcrübəyə başla",
+    "Начать новый эксперимент",
+    "Yeni deney başlat",
+  ],
+  "Saved on this device": [
+    "Bu cihazda saxlanıldı",
+    "Сохранено на устройстве",
+    "Bu cihaza kaydedildi",
+  ],
+  "Storage unavailable. Export JSON instead.": [
+    "Yaddaş əlçatan deyil. JSON kimi ixrac edin.",
+    "Хранилище недоступно. Экспортируйте JSON.",
+    "Depolama kullanılamıyor. JSON olarak dışa aktarın.",
+  ],
+  "Fullscreen unavailable": [
+    "Tam ekran əlçatan deyil",
+    "Полноэкранный режим недоступен",
+    "Tam ekran kullanılamıyor",
+  ],
+  "Invalid MALUS file": [
+    "Yanlış MALUS faylı",
+    "Неверный файл MALUS",
+    "Geçersiz MALUS dosyası",
+  ],
+  "Invalid experiment": [
+    "Yanlış təcrübə",
+    "Некорректный эксперимент",
+    "Geçersiz deney",
+  ],
+  "Invalid object dimensions or properties": [
+    "Obyektin ölçüləri və ya xassələri yanlışdır",
+    "Недопустимые размеры или свойства объекта",
+    "Nesnenin boyutları veya özellikleri geçersiz",
+  ],
+  Graphs: ["Qrafiklər", "Графики", "Grafikler"],
+  Graph: ["Qrafik", "График", "Grafik"],
+  Console: ["Konsol", "Консоль", "Konsol"],
+  Motion: ["Hərəkət", "Движение", "Hareket"],
+  Energy: ["Enerji", "Энергия", "Enerji"],
+  Momentum: ["İmpuls", "Импульс", "Momentum"],
+  Kinetic: ["Kinetik", "Кинетическая", "Kinetik"],
+  Potential: ["Potensial", "Потенциальная", "Potansiyel"],
+  Total: ["Cəmi", "Всего", "Toplam"],
+  "Ideal preview": ["İdeal proqnoz", "Идеальный прогноз", "İdeal tahmin"],
+  "Export CSV": ["CSV kimi ixrac et", "Экспорт CSV", "CSV dışa aktar"],
+  bodies: ["cisim", "тел", "cisim"],
+  "Initial system": [
+    "İlkin vəziyyət",
+    "Начальное состояние",
+    "Başlangıç durumu",
+  ],
+  "Current system": ["Cari vəziyyət", "Текущее состояние", "Mevcut durum"],
+  "First contact": ["İlk təmas", "Первый контакт", "İlk temas"],
+  Elapsed: ["Keçən vaxt", "Прошло", "Geçen süre"],
+  "Peak height": [
+    "Maksimal hündürlük",
+    "Максимальная высота",
+    "En yüksek nokta",
+  ],
+  "Horizontal displacement": [
+    "Üfüqi yerdəyişmə",
+    "Горизонтальное перемещение",
+    "Yatay yer değiştirme",
+  ],
+  "Ideal ground intercept": [
+    "İdeal halda yerə çatma",
+    "Расчётное касание земли",
+    "İdeal zemine temas",
+  ],
+  Contact: ["Təmas", "Контакт", "Temas"],
+  "before contact": ["təmasdan əvvəl", "до контакта", "temastan önce"],
+  "Live telemetry": ["Canlı göstəricilər", "Телеметрия", "Canlı veriler"],
+  "Kinetic energy": [
+    "Kinetik enerji",
+    "Кинетическая энергия",
+    "Kinetik enerji",
+  ],
+  "Potential energy": [
+    "Potensial enerji",
+    "Потенциальная энергия",
+    "Potansiyel enerji",
+  ],
+  "WebGL 2 is required for the viewport.": [
+    "3D görünüş üçün WebGL 2 tələb olunur.",
+    "Для 3D требуется WebGL 2.",
+    "3B görünüm için WebGL 2 gerekir.",
+  ],
+  "Physics initialization failed. Please reload with WebAssembly enabled.": [
+    "Fizika mühərriki işə düşmədi. WebAssembly-ni aktiv edib səhifəni yeniləyin.",
+    "Не удалось запустить физический движок. Включите WebAssembly и обновите страницу.",
+    "Fizik motoru başlatılamadı. WebAssembly’yi açıp sayfayı yenileyin.",
+  ],
+  "Programmable Reality Laboratory": [
+    "Proqramlaşdırıla bilən reallıq laboratoriyası",
+    "Лаборатория программируемой реальности",
+    "Programlanabilir Gerçeklik Laboratuvarı",
+  ],
+};
+function readLocale(): Locale {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved && Object.hasOwn(languages, saved)) return saved as Locale;
+  } catch {}
+  return "en";
+}
+export const useLocale = create<Locale>(() => readLocale());
+export function selectLocale(lang: Locale) {
+  if (!Object.hasOwn(languages, lang)) return;
+  useLocale.setState(lang);
+  try {
+    localStorage.setItem(storageKey, lang);
+  } catch {
+    /* Session-only when browser storage is blocked. */
+  }
+}
+export function translate(key: string, locale: Locale = useLocale.getState()) {
+  if (locale === "en")
+    return (
+      (
+        {
+          "Mass answer":
+            "In a vacuum, free-fall acceleration is independent of mass.",
+          "Bounce answer":
+            "The coefficient of restitution affects the rebound.",
+          "Marker help": "Show the camera a bright magenta rectangle",
+          "Camera overlay": "Tap the camera view to place the object.",
+          "Aim at a surface": "Aim at a surface and tap when the ring appears.",
+          "Model unavailable":
+            "Model unavailable. Check browser storage and reload.",
+        } as Record<string, string>
+      )[key] ?? key
+    );
+  if (!Object.hasOwn(translations, key)) return key;
+  return translations[key][columns[locale]] ?? key;
+}
+export function useText() {
+  const lang = useLocale();
+  return (key: string) => translate(key, lang);
+}
+export function displayName(
+  item: { name: string; customName?: boolean },
+  tr: (key: string) => string,
+) {
+  return item.customName ? item.name : tr(item.name);
+}
