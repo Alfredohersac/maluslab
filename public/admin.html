@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="az">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <title>MALUS · İdarəetmə</title>
+    <link rel="icon" href="/malus.svg" />
+    <link rel="stylesheet" href="/admin.css" />
+    <script type="module" src="/admin.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/malus.svg" width="42" height="46" alt="" /><img
+          src="/malus-word.svg"
+          width="112"
+          alt="MALUS"
+        /><span>İdarəetmə</span><button hidden id="out">Çıxış</button>
+      </header>
+      <section id="gate">
+        <form id="login" method="post" action="/api/insights">
+          <svg viewBox="0 0 64 64" width="52" aria-hidden="true">
+            <g fill="none" stroke="#00ede7" stroke-width="2.5">
+              <rect x="13" y="26" width="38" height="31" rx="7" />
+              <path d="M20 26V17a12 12 0 0 1 24 0v9M32 40v7" />
+              <circle cx="32" cy="39" r="2" />
+            </g>
+          </svg>
+          <h1>Admin girişi</h1>
+          <p>Laboratoriyanın ziyarət statistikasına bax.</p>
+          <label
+            >İstifadəçi adı<input
+              required
+              name="username"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="64"
+          /></label>
+          <label
+            >Şifrə<input
+              required
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              maxlength="256"
+          /></label>
+          <button id="submit">Daxil ol <span>→</span></button>
+        </form>
+      </section>
+      <section id="dashboard" hidden>
+        <div class="bar">
+          <h1>Ziyarət statistikası</h1>
+          <select aria-label="Dövr" id="range">
+            <option value="1">Bu gün</option>
+            <option value="7" selected>Son 7 gün</option>
+            <option value="30">Son 30 gün</option>
+          </select>
+          <button id="refresh">Yenilə</button>
+        </div>
+        <p id="stamp"></p>
+        <div id="cards"></div>
+        <article>
+          <h2>Günlər üzrə ziyarətlər</h2>
+          <div id="chart"></div>
+          <div id="dates"></div>
+        </article>
+        <div class="grid">
+          <article>
+            <h2>Təcrübələrin açılma sayı</h2>
+            <div id="labs"></div>
+          </article>
+          <article>
+            <h2>Ölkələr</h2>
+            <div id="map"></div>
+            <div id="countries"></div>
+          </article>
+          <article>
+            <h2>Cihazlar</h2>
+            <div id="devices"></div>
+          </article>
+          <article>
+            <h2>Keçid mənbələri</h2>
+            <div id="sources"></div>
+          </article>
+        </div>
+        <p>
+          Bir ziyarət eyni brauzer vərəqində bir Bakı günü ərzindəki
+          fəaliyyətdir. Aktivlik son 5 dəqiqədə alınan siqnallara əsaslanır.
+          Vaxt yalnız görünən vərəqdə hesablanır. Mənbə məlum deyilsə, keçid
+          birbaşa sayılır. Xəta sayı brauzerin bildirdiyi proqram xətalarını
+          göstərir.
+        </p>
+      </section>
+      <div id="message" role="status"></div>
+    </main>
+  </body>
+</html>

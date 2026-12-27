@@ -1,3 +1,4 @@
+import { recordVisit } from "./visits";
 import { useRef, useState, useEffect } from "react";
 import { type Project, planets, make, preset, validate } from "./data";
 import { Simulation, forecast } from "./physics";
@@ -219,6 +220,7 @@ export function Newton({
   async function send(withExample = false) {
     const question = q.trim();
     if (!question || busy) return;
+    recordVisit?.(-1);
     warn("");
     const source = ready || engine === "external" ? engine : "offline";
     let answer = withExample ? definition + "\n\n" + more : response;

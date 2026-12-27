@@ -42,6 +42,31 @@ export default defineConfig(({ mode }) => ({
     },
     searchPages(),
     {
+      name: "admin-map",
+      apply: "build",
+      async generateBundle() {
+        const { geoNaturalEarth1, geoPath } = await import("d3-geo");
+        const { feature } = await import("topojson-client");
+        const iso = (await import("i18n-iso-countries")).default;
+        const atlas = JSON.parse(
+          readFileSync("node_modules/world-atlas/countries-110m.json", "utf8"),
+        );
+        const land = feature(atlas, atlas.objects.countries);
+        const path = geoPath(
+          geoNaturalEarth1().fitSize([900, 440], land),
+        ).digits(1);
+        const shapes = land.features.map((f) => [
+          iso.numericToAlpha2(f.id) || "--",
+          path(f),
+        ]);
+        this.emitFile({
+          type: "asset",
+          fileName: "admin-map.json",
+          source: JSON.stringify(shapes),
+        });
+      },
+    },
+    {
       name: "offline",
       apply: "build",
       enforce: "post",

@@ -1,3 +1,4 @@
+import { recordVisit } from "./visits";
 import { newId } from "./id";
 import {
   useText,
@@ -112,6 +113,7 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     const id = modes.indexOf(p.mode);
+    if(id>=0)recordVisit?.(id);
     const specific =
       id >= 0 &&
       lang !== "tr" &&
