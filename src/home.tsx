@@ -9,7 +9,7 @@ import {
   Menu,
   Mail,
 } from "lucide-react";
-import { translate, selectLocale } from "./i18n";
+import { translate, selectLocale, useLocale } from "./i18n";
 import "@fontsource-variable/inter";
 import "./home.css";
 
@@ -372,13 +372,8 @@ function Install({ lang }: { lang: keyof typeof copy }) {
   );
 }
 function Home() {
-  const [lang, setLang] = useState<keyof typeof copy>(() => {
-    try {
-      const v = localStorage.getItem("RealityOS.language");
-      if (v === "ru" || v === "en") return v;
-    } catch {}
-    return "az";
-  });
+  const locale = useLocale();
+  const lang = locale === "tr" ? "en" : locale;
   const [all, expand] = useState(false),
     [menu, toggle] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -421,7 +416,6 @@ function Home() {
               key={l}
               aria-pressed={lang === l}
               onClick={() => {
-                setLang(l);
                 selectLocale(l);
               }}
             >

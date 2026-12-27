@@ -4,6 +4,13 @@ test("Home page, video, languages and direct pendulum link", async ({
 }) => {
   await page.goto("/");
   await page.setViewportSize({ width: 1366, height: 900 });
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("h1")).toContainText("3D physics");
+  await expect(
+    page.getByRole("button", { name: "EN", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "AZ", exact: true }).click();
+  await page.reload();
   await expect(page.locator("h1")).toContainText("laboratoriyası");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: "MALUS-home.png", fullPage: true });
