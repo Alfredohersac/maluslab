@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#021120" />
-    <meta name="description" content="Explore free fall, projectile motion and collisions in MALUS Lab. Change the settings and compare results on live graphs." />
+    <meta name="description" content="MALUS Lab is a 3D physics lab in your browser. Run nine experiments and compare live graphs." />
     <link rel="icon" href="/malus.svg" />
     <link rel="apple-touch-icon" href="/icon192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="MALUS" />
     <title>MALUS Lab — Interactive 3D Physics Laboratory</title>
     <link rel="canonical" href="https://maluslab.tech/" />
-    <meta property="og:site_name" content="MALUS" />
+    <meta property="og:site_name" content="MALUS Lab" />
     <meta property="og:title" content="MALUS Lab — Interactive 3D Physics Laboratory" />
     <meta property="og:url" content="https://maluslab.tech/" />
     <meta property="og:type" content="website" />
@@ -20,9 +20,18 @@
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "MALUS",
-        "alternateName": ["MalusLab", "MALUS Lab", "maluslab.tech"],
-        "url": "https://maluslab.tech/"
+        "name": "MALUS Lab",
+        "alternateName": ["MalusLab", "MALUS", "maluslab.tech"],
+        "url": "https://maluslab.tech/",
+        "mainEntity": {
+          "@type": "WebApplication",
+          "@id": "https://maluslab.tech/#app",
+          "name": "MALUS Lab",
+          "url": "https://maluslab.tech/lab.html",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any",
+          "creator": { "@type": "Person", "name": "Mahammad Kocharli" }
+        }
       }
     </script>
   </head>
@@ -30,7 +39,7 @@
     <div id="root">
       <main>
         <h1>MALUS Lab — 3D Physics Laboratory</h1>
-        <p>Try free fall, projectile motion, collisions and pendulums. Change the settings and compare results on live graphs.</p>
+        <p>MALUS Lab is a 3D physics lab in your browser. Run nine experiments and compare live graphs.</p>
         <a href="/lab.html">Open the lab</a>
         <noscript>Enable JavaScript to run the experiments.</noscript>
       </main>

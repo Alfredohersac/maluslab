@@ -28,6 +28,17 @@ test("Every localized page has matching static HTML, alternates and sitemap entr
       )?.[1];
       expect(description).toBeTruthy();
       descriptions.add(description!);
+      if (id < 0) {
+        const schema = JSON.parse(
+          html
+            .split('<script type="application/ld+json">')[1]
+            .split("</script>")[0],
+        );
+        expect(schema.name).toBe("MALUS Lab");
+        expect(schema.mainEntity.name).toBe(schema.name);
+        expect(html).toContain("<p>" + description + "</p>");
+        expect(description).toContain(schema.name);
+      }
       if (id < 0)
         for (const slug of slugs)
           expect(html).toContain('href="' + path + slug + '/"');

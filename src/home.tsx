@@ -9,7 +9,7 @@ import {
   Menu,
   Mail,
 } from "lucide-react";
-import { names, locales, urlFor, route, type Language } from "./routes";
+import { labSummary, names, locales, urlFor, route, type Language } from "./routes";
 import "@fontsource-variable/inter";
 import "./home.css";
 
@@ -21,7 +21,7 @@ const copy = {
     "Əlaqə",
     "3D fizika",
     "laboratoriyası",
-    "Fizika qanunlarını interaktiv təcrübələrlə kəşf et. Parametrləri dəyiş və nəticəni real vaxtda izlə.",
+    labSummary.az,
     "Təcrübələrə başla",
     "Videoya bax",
     "Hamısına bax",
@@ -39,7 +39,7 @@ const copy = {
     "Contact",
     "3D physics",
     "laboratory",
-    "Explore physics through interactive experiments. Change the settings and see the results in real time.",
+    labSummary.en,
     "Start experimenting",
     "Watch video",
     "View all",
@@ -57,7 +57,7 @@ const copy = {
     "Контакты",
     "Физическая",
     "3D-лаборатория",
-    "Изучай физику с помощью интерактивных опытов. Меняй параметры и наблюдай за результатами в реальном времени.",
+    labSummary.ru,
     "Начать опыты",
     "Смотреть видео",
     "Все опыты",
@@ -519,7 +519,7 @@ function Home() {
           <button aria-label={t[14]} onClick={() => dialog.current?.close()}>
             <X />
           </button>
-          <h2>MALUS</h2>
+          <h2>MALUS Lab</h2>
           <p>{t[13]}</p>
           <video
             controls

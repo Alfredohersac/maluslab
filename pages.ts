@@ -1,4 +1,5 @@
 import {
+  labSummary,
   locales,
   names,
   pageTitle,
@@ -12,7 +13,7 @@ import { readFileSync } from "node:fs";
 const site = "https://maluslab.tech";
 const descriptions = {
   en: [
-    "Explore free fall, projectile motion and collisions in MALUS Lab. Change the settings and compare results on live graphs.",
+    labSummary.en,
     "Drop a glass from different heights. Compare its speed and time to impact on Earth and the Moon, then switch on air resistance.",
     "Launch a ball at different angles with the same initial speed. Compare the range, peak height and flight time on the trajectory plot.",
     "Change the masses and velocities of two objects. Compare momentum and kinetic energy before and after the collision.",
@@ -24,7 +25,7 @@ const descriptions = {
     "Drop a glass onto a surface from different heights. Compare impact energy and stress and observe when the glass breaks into fragments.",
   ],
   az: [
-    "MALUS laboratoriyasında sərbəst düşmə, atış və toqquşma təcrübələrini sına. Parametrləri dəyiş və nəticələri canlı qrafiklərdə müqayisə et.",
+    labSummary.az,
     "Stəkanı müxtəlif hündürlüklərdən burax. Yerdə və Ayda düşmə vaxtını və zərbə anındakı sürəti müqayisə et. Hava müqavimətini də sına.",
     "Topu eyni başlanğıc sürəti ilə müxtəlif bucaqlar altında at. Uçuş məsafəsini, ən böyük hündürlüyü və uçuş vaxtını müqayisə et.",
     "İki cismin kütləsini və sürətini dəyiş. Toqquşmadan əvvəl və sonra ümumi impulsu və kinetik enerjini müqayisə et.",
@@ -36,7 +37,7 @@ const descriptions = {
     "Şüşə stəkanı müxtəlif hündürlüklərdən burax. Zərbə enerjisini və mexaniki gərginliyi müqayisə et, şüşənin hansı şəraitdə parçalandığını müşahidə et.",
   ],
   ru: [
-    "Изучай свободное падение, движение тела под углом и столкновения в MALUS Lab. Меняй условия опытов и сравнивай графики в реальном времени.",
+    labSummary.ru,
     "Отпусти стакан с разной высоты. Сравни время падения и скорость удара на Земле и Луне, а затем включи сопротивление воздуха.",
     "Бросай мяч под разными углами с одной начальной скоростью. Сравни дальность, максимальную высоту и время полёта.",
     "Меняй массы и скорости двух тел. Сравни суммарный импульс и кинетическую энергию до и после столкновения.",
