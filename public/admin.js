@@ -120,7 +120,7 @@ function view(logged) {
   el("gate").hidden = logged;
   el("dashboard").hidden = el("out").hidden = !logged;
   if (!logged) {
-    el("security").close();
+    closeSettings();
     report = null;
     for (const k of [
       "cards",
@@ -194,14 +194,16 @@ el("settings").onclick = () => {
   el("message").textContent = "";
   dialog.showModal();
 };
-el("cancel").onclick = () => dialog.close();
+el("cancel").onclick = closeSettings;
 dialog.oncancel = (e) => {
-  if (el("save").disabled) e.preventDefault();
+  e.preventDefault();
+  if (!el("save").disabled) closeSettings();
 };
-dialog.onclose = () => {
+function closeSettings() {
   change.reset();
   el("feedback").textContent = "";
-};
+  dialog.close();
+}
 change.onsubmit = async (e) => {
   e.preventDefault();
   if (el("save").disabled) return;
@@ -221,7 +223,7 @@ change.onsubmit = async (e) => {
   el("save").disabled = el("cancel").disabled = true;
   try {
     await call({ action: "changePassword", password, newPassword });
-    dialog.close();
+    closeSettings();
     el("message").classList.add("success");
     el("message").textContent =
       "Şifrə dəyişdirildi. Digər sessiyalar bağlandı.";
