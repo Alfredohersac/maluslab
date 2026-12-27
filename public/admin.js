@@ -120,6 +120,7 @@ function view(logged) {
   el("gate").hidden = logged;
   el("dashboard").hidden = el("out").hidden = !logged;
   if (!logged) {
+    el("security").close();
     report = null;
     for (const k of [
       "cards",
@@ -148,6 +149,7 @@ async function call(body) {
 let generation = 0;
 async function load(body) {
   const current = ++generation;
+  el("message").classList.remove("success");
   el("message").textContent = "";
   el("submit").disabled = true;
   try {
@@ -162,6 +164,7 @@ async function load(body) {
     render();
     view(true);
   } catch (e) {
+    if (current !== generation) return;
     view(false);
     el("message").textContent =
       e === 401
@@ -183,6 +186,69 @@ el("login").onsubmit = (e) => {
   e.target.elements.password.value = "";
   load({ ...data, action: "login" });
 };
+
+const dialog = el("security"),
+  change = el("change");
+el("settings").onclick = () => {
+  generation++;
+  el("message").textContent = "";
+  dialog.showModal();
+};
+el("cancel").onclick = () => dialog.close();
+dialog.oncancel = (e) => {
+  if (el("save").disabled) e.preventDefault();
+};
+dialog.onclose = () => {
+  change.reset();
+  el("feedback").textContent = "";
+};
+change.onsubmit = async (e) => {
+  e.preventDefault();
+  if (el("save").disabled) return;
+  const { password, newPassword, confirmPassword } = Object.fromEntries(
+    new FormData(change),
+  );
+  const feedback = el("feedback");
+  if (newPassword !== confirmPassword) {
+    feedback.textContent = "Yeni şifrələr uyğun gəlmir.";
+    return;
+  }
+  if (newPassword === password || !newPassword.trim()) {
+    feedback.textContent = "Hazırkı şifrədən fərqli yeni şifrə seç.";
+    return;
+  }
+  feedback.textContent = "";
+  el("save").disabled = el("cancel").disabled = true;
+  try {
+    await call({ action: "changePassword", password, newPassword });
+    dialog.close();
+    el("message").classList.add("success");
+    el("message").textContent =
+      "Şifrə dəyişdirildi. Digər sessiyalar bağlandı.";
+    setTimeout(() => {
+      if (el("message").classList.contains("success"))
+        el("message").textContent = "";
+    }, 6000);
+  } catch (status) {
+    if (status === 401) {
+      view(false);
+      el("message").textContent = "Sessiya bitib. Yenidən daxil ol.";
+      return;
+    }
+    feedback.textContent =
+      status === 403
+        ? "Hazırkı şifrə yanlışdır."
+        : status === 429
+          ? "Çox cəhd etdin. 10 dəqiqə sonra yenidən yoxla."
+          : status === 400
+            ? "16–128 simvoldan ibarət yeni şifrə seç."
+            : "Dəyişikliyi təsdiqləmək mümkün olmadı. Bağlantını yoxla.";
+    change.elements.password.value = "";
+    change.elements.password.focus();
+  } finally {
+    el("save").disabled = el("cancel").disabled = false;
+  }
+};
 el("out").onclick = () => load({ action: "logout" });
 el("refresh").onclick = () => load();
 el("range").onchange = render;
@@ -191,7 +257,7 @@ addEventListener("pageshow", (e) => {
   if (e.persisted) load();
 });
 setInterval(() => {
-  if (report && !document.hidden) load();
+  if (report && !document.hidden && !el("security").open) load();
 }, 60000);
 load();
 

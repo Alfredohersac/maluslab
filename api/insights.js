@@ -128,6 +128,37 @@ export function clean(b) {
     errors,
   };
 }
+
+const credentialKey = prefix + "admin:password:v1";
+async function passwordHash(password, salt = randomBytes(24).toString("hex")) {
+  const hash = await derive(password, salt, 64, {
+    N: 32768,
+    r: 8,
+    p: 3,
+    maxmem: 67108864,
+  });
+  return salt + ":" + hash.toString("hex");
+}
+function sessionVersion(hash) {
+  if (typeof hash !== "string" || !/^[a-f0-9]{48}:[a-f0-9]{128}$/.test(hash))
+    throw Error("Missing credential");
+  return sign("credential:" + hash);
+}
+async function currentSession(req) {
+  if (!authenticated(req)) return null;
+  const [hash, session] = await redis(
+    ["GET", credentialKey],
+    ["GET", sessionKey(req)],
+  );
+  return same(session, sessionVersion(hash)) ? hash : null;
+}
+// Commit only if neither the password nor the requesting session has changed.
+const rotatePassword = `
+if redis.call("GET",KEYS[1]) ~= ARGV[1] or redis.call("GET",KEYS[2]) ~= ARGV[2] then return 0 end
+redis.call("SET",KEYS[1],ARGV[3])
+redis.call("SET",KEYS[3],ARGV[4],"EX",ARGV[5])
+redis.call("DEL",KEYS[2],KEYS[4])
+return 1`;
 function authenticated(req) {
   const session = req.headers.cookie?.match(
     /(?:^|; )__Host-malus=([0-9]+)\.([a-f0-9]{32})\.([a-f0-9]{64})(?:;|$)/,
@@ -153,12 +184,11 @@ export default async function handler(req, res) {
         age +
         "; HttpOnly; Secure; SameSite=Strict",
     );
-  if (!process.env.MALUS_SESSION_KEY || !process.env.MALUS_PASSWORD_HASH)
+  if (!process.env.MALUS_SESSION_KEY || !process.env.KV_REST_API_TOKEN)
     return done(503);
   try {
     if (req.method === "GET") {
-      if (!authenticated(req)) return done(401);
-      if ((await redis(["GET", sessionKey(req)]))[0] !== "1") return done(401);
+      if (!(await currentSession(req))) return done(401);
       return done(200, await read());
     }
     if (req.method !== "POST") return done(405);
@@ -174,7 +204,19 @@ export default async function handler(req, res) {
       if (authenticated(req)) await redis(["DEL", sessionKey(req)]);
       return done(200);
     }
-    if (b.action === "login") {
+    if (b.action === "login" || b.action === "changePassword") {
+      const changing = b.action === "changePassword";
+      const previous = changing ? await currentSession(req) : null;
+      if (changing && !previous) return done(401);
+      if (
+        changing &&
+        (typeof b.newPassword !== "string" ||
+          b.newPassword.length < 16 ||
+          b.newPassword.length > 128 ||
+          !b.newPassword.trim() ||
+          b.password === b.newPassword)
+      )
+        return done(400);
       const ip = sign("limit:" + (req.headers["x-real-ip"] || "local"));
       const rateKey = prefix + "limit:" + ip;
       const [attempts] = await redis([
@@ -186,23 +228,38 @@ export default async function handler(req, res) {
       if (attempts > 6) return done(429);
       if (typeof b.password !== "string" || b.password.length > 256)
         return done(400);
-      const [salt, hash] = process.env.MALUS_PASSWORD_HASH.trim().split(":");
-      const candidate = await derive(b.password, salt, 64, {
-        N: 32768,
-        r: 8,
-        p: 3,
-        maxmem: 67108864,
-      });
-      if (!same(candidate.toString("hex"), hash) || b.username !== "hersac")
-        return done(401);
-
+      const hash = previous || (await redis(["GET", credentialKey]))[0];
+      const version = sessionVersion(hash);
+      if (
+        !same(await passwordHash(b.password, hash.split(":")[0]), hash) ||
+        (!changing && b.username !== "hersac")
+      )
+        return done(changing ? 403 : 401);
       const token =
         Date.now() + ttl * 1000 + "." + randomBytes(16).toString("hex");
       const value = token + "." + sign("admin:" + token);
-      await redis(
-        ["SET", prefix + "session:" + sign(value), "1", "EX", ttl],
-        ["DEL", rateKey],
-      );
+
+      const nextKey = prefix + "session:" + sign(value);
+      if (changing) {
+        const nextHash = await passwordHash(b.newPassword);
+        const [ok] = await redis([
+          "EVAL",
+          rotatePassword,
+          4,
+          credentialKey,
+          sessionKey(req),
+          nextKey,
+          rateKey,
+          hash,
+          version,
+          nextHash,
+          sessionVersion(nextHash),
+          ttl,
+        ]);
+        if (ok !== 1) return done(401);
+      } else {
+        await redis(["SET", nextKey, version, "EX", ttl], ["DEL", rateKey]);
+      }
       cookie(value, ttl);
       return done(200);
     }

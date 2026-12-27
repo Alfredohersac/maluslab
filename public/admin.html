@@ -57,6 +57,7 @@
             <option value="7" selected>Son 7 gün</option>
             <option value="30">Son 30 gün</option>
           </select>
+          <button id="settings" aria-haspopup="dialog">Parametrlər</button>
           <button id="refresh">Yenilə</button>
         </div>
         <p id="stamp"></p>
@@ -93,6 +94,53 @@
           göstərir.
         </p>
       </section>
+      <dialog id="security" aria-labelledby="changeTitle">
+        <form id="change" method="post" action="/api/insights">
+          <h2 id="changeTitle">Şifrəni dəyiş</h2>
+          <p>
+            Yeni şifrə 16–128 simvol olmalıdır. Digər cihazlardakı sessiyalar
+            bağlanacaq.
+          </p>
+          <input
+            type="hidden"
+            name="username"
+            autocomplete="username"
+            value="hersac"
+          />
+          <label
+            >Hazırkı şifrə<input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+              maxlength="256"
+              autofocus
+          /></label>
+          <label
+            >Yeni şifrə<input
+              type="password"
+              name="newPassword"
+              autocomplete="new-password"
+              required
+              minlength="16"
+              maxlength="128"
+          /></label>
+          <label
+            >Yeni şifrəni təkrarla<input
+              type="password"
+              name="confirmPassword"
+              autocomplete="new-password"
+              required
+              minlength="16"
+              maxlength="128"
+          /></label>
+          <div id="feedback" role="alert"></div>
+          <div class="buttons">
+            <button type="button" id="cancel">Ləğv et</button
+            ><button id="save">Yadda saxla</button>
+          </div>
+        </form>
+      </dialog>
       <div id="message" role="status"></div>
     </main>
   </body>

@@ -243,3 +243,49 @@ progress {
 #map path:hover {
   fill: #9deeff;
 }
+
+#security {
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  width: min(92vw, 410px);
+  max-height: 92dvh;
+}
+#security::backdrop {
+  background: #010713d9;
+  backdrop-filter: blur(5px);
+}
+#security form {
+  width: 100%;
+  box-shadow: none;
+}
+#feedback {
+  color: #ffb4b7;
+  margin-top: 14px;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+#save {
+  color: #04212b;
+  background: var(--a);
+  font-weight: 700;
+}
+#message.success:not(:empty) {
+  background: #075049;
+}
+@media (max-width: 480px) {
+  .bar {
+    gap: 6px;
+  }
+  .bar button,
+  .bar select {
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+}
