@@ -259,11 +259,13 @@ function Objects({
     o = p.items[selected];
   const path = useMemo(() => {
     if (!o || !trail) return [];
-    if (sim.index)
-      return sim.frames
-        .slice(0, sim.index + 1)
-        .filter((_, i) => i % Math.max(1, Math.floor(sim.index / 250)) === 0)
-        .map((f) => f.values[selected].p);
+    if (sim.index) {
+      const points: Vec[] = [];
+      const stride = Math.max(1, Math.floor(sim.index / 250));
+      for (let j = 0; j <= sim.index; j += stride)
+        points.push(sim.frames[j].values[selected].p);
+      return points;
+    }
     if (p.lab || p.law || p.mode === "Collision") return [];
     return pathPrediction(o, p);
   }, [sim, sim.index, selected, trail]);
@@ -452,8 +454,9 @@ function Label({
   position: Vec;
   element: React.RefObject<HTMLSpanElement | null>;
 }) {
+  const vector = useMemo(() => new T.Vector3(), []);
   useFrame(({ camera, size }) => {
-    const p = new T.Vector3(...position).project(camera);
+    const p = vector.set(...position).project(camera);
     if (element.current) {
       element.current.style.left = ((p.x + 1) * size.width) / 2 + "px";
       element.current.style.top = ((1 - p.y) * size.height) / 2 + "px";

@@ -41,7 +41,7 @@ test("PWA opens at homepage and navigates to lab offline on mobile", async ({
   await page.locator(".brand").click();
   await expect(page).toHaveURL(/\/$/);
   await page.locator(".cards a").nth(2).click();
-  await expect(page).toHaveURL(/lab\.html\?experiment=4/);
+  await expect(page).toHaveURL(/\/pendulum\//);
   await expect(page.locator(".play")).toBeVisible({ timeout: 60000 });
 });
 

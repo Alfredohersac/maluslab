@@ -10,6 +10,7 @@ test("Home page, video, languages and direct pendulum link", async ({
     page.getByRole("button", { name: "EN", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "AZ", exact: true }).click();
+  await expect(page).toHaveURL(/\/az\//);
   await page.reload();
   await expect(page.locator("h1")).toContainText("laboratoriyası");
   await page.evaluate(() => document.fonts.ready);
@@ -36,6 +37,6 @@ test("Home page, video, languages and direct pendulum link", async ({
   await page.getByText("Hamısına bax").click();
   await expect(page.locator(".cards a")).toHaveCount(9);
   await page.getByText("Rəqqas").click();
-  await expect(page).toHaveURL(/experiment=4/);
+  await expect(page).toHaveURL(/\/az\/pendulum\//);
   await expect(page.locator(".brand")).toBeAttached({ timeout: 60000 });
 });

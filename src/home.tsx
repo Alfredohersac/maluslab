@@ -9,7 +9,7 @@ import {
   Menu,
   Mail,
 } from "lucide-react";
-import { translate, selectLocale, useLocale } from "./i18n";
+import { names, locales, urlFor, route, type Language } from "./routes";
 import "@fontsource-variable/inter";
 import "./home.css";
 
@@ -69,17 +69,12 @@ const copy = {
     "Меню",
   ],
 };
-const scenes = [
-  "Free fall",
-  "Projectile motion",
-  "Collision",
-  "Incline",
-  "Pendulum",
-  "Spring",
-  "Thermal",
-  "Buoyancy",
-  "Fracture",
-];
+function remember(lang: Language) {
+  try {
+    localStorage.setItem("RealityOS.language", lang);
+  } catch {}
+}
+const lang = route(location.pathname).lang;
 function Orbit({ lang }: { lang: keyof typeof copy }) {
   const [paused, setPaused] = useState(false);
   const label = {
@@ -372,8 +367,6 @@ function Install({ lang }: { lang: keyof typeof copy }) {
   );
 }
 function Home() {
-  const locale = useLocale();
-  const lang = locale === "tr" ? "en" : locale;
   const [all, expand] = useState(false),
     [menu, toggle] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -381,6 +374,7 @@ function Home() {
   const t = copy[lang];
   useEffect(() => {
     document.documentElement.lang = lang;
+    if (lang !== "en") remember(lang);
   }, [lang]);
   function open(movie: boolean) {
     dialog.current!.showModal();
@@ -411,16 +405,26 @@ function Home() {
           ))}
         </nav>
         <div className="languages">
-          {(["en", "az", "ru"] as const).map((l) => (
-            <button
+          {locales.map((l) => (
+            <a
               key={l}
+              role="button"
+              href={urlFor(l)}
+              hrefLang={l}
               aria-pressed={lang === l}
-              onClick={() => {
-                selectLocale(l);
+              onClick={(e) => {
+                remember(l);
+                if (l === lang) e.preventDefault();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === " ") {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
               }}
             >
               {l.toUpperCase()}
-            </button>
+            </a>
           ))}
         </div>
         <button
@@ -441,7 +445,7 @@ function Home() {
           </h1>
           <p>{t[6]}</p>
           <div className="actions">
-            <a href="/lab.html" onClick={() => selectLocale(lang)}>
+            <a href="/lab.html" onClick={() => remember(lang)}>
               {t[7]} <ArrowRight />
             </a>
             <button onClick={() => open(true)}>
@@ -465,14 +469,10 @@ function Home() {
         </div>
         <div className="cards">
           {[0, 1, 4, 2, 3, 5, 6, 7, 8].slice(0, all ? 9 : 3).map((id) => (
-            <a
-              key={id}
-              href={"/lab.html?experiment=" + id}
-              onClick={() => selectLocale(lang)}
-            >
+            <a key={id} href={urlFor(lang, id)} onClick={() => remember(lang)}>
               <Scene id={id} />
               <strong>
-                {translate(scenes[id], lang)} <ArrowUpRight />
+                {names[lang][id]} <ArrowUpRight />
               </strong>
             </a>
           ))}

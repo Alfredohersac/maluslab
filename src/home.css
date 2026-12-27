@@ -84,7 +84,8 @@ nav a:first-child {
   border-radius: 40px;
   gap: 3px;
 }
-.languages button {
+.languages a {
+  color: inherit;
   width: 39px;
   height: 36px;
   justify-content: center;
@@ -421,7 +422,7 @@ video {
     padding: 2px;
     gap: 0;
   }
-  .languages button {
+  .languages a {
     font-size: 12px;
     width: 31px;
     height: 31px;

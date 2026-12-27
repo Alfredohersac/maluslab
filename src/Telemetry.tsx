@@ -55,11 +55,18 @@ export function Telemetry({ sim, i }: { sim: Simulation; i: number }) {
     r = values[i],
     o = sim.project.items[i];
   if (!r) return null;
-  const events = sim.events.filter((e) => e.t <= t);
+  const events = log ? sim.events.filter((e) => e.t <= t) : [];
   const first = events.find((e) => e.id === o.id);
-  const stop = first ? Math.floor(first.t * 60) : sim.index;
-  const flight = sim.frames.slice(0, stop + 1).map((f) => f.values[i]);
-  const last = flight.at(-1)!;
+  const stop = first
+    ? Math.min(sim.index, Math.floor(first.t * 60))
+    : sim.index;
+  const last = sim.frames[stop].values[i];
+  let peak = r.height;
+  if (log) {
+    peak = sim.frames[0].values[i].height;
+    for (let j = 1; j <= stop; j++)
+      peak = Math.max(peak, sim.frames[j].values[i].height);
+  }
   const stats = (j: number) => {
     const frame = sim.frames[j];
     const px = frame.values.reduce(
@@ -75,13 +82,24 @@ export function Telemetry({ sim, i }: { sim: Simulation; i: number }) {
     Math.ceil(t),
     Number.isFinite(ideal.t) ? Math.min(10, Math.ceil(ideal.t)) : 2,
   );
-  const data = sim.frames
-    .slice(0, sim.index + 1)
-    .filter(
-      (_, j) => j % Math.ceil((sim.index + 1) / 240) === 0 || j === sim.index,
-    )
-    .map((f) => ({ t: f.t, ...f.values[i] }));
+  // Keep the original sample positions and the latest frame without copying the timeline.
+  const sample = (j: number) => {
+    const frame = sim.frames[j],
+      value = frame.values[i];
+    const point: Partial<Record<keyof typeof labelParts, number>> & {
+      t: number;
+    } = { t: frame.t };
+    for (const k of sets[mode]) point[k] = value[k];
+    return point;
+  };
+  const data: ReturnType<typeof sample>[] = [];
+  if (!log) {
+    const stride = Math.ceil((sim.index + 1) / 240);
+    for (let j = 0; j < sim.index; j += stride) data.push(sample(j));
+    data.push(sample(sim.index));
+  }
   if (
+    !log &&
     sim.index === 0 &&
     !sim.project.lab &&
     !sim.project.law &&
@@ -191,8 +209,7 @@ export function Telemetry({ sim, i }: { sim: Simulation; i: number }) {
                   {displayName(o, tr)} ·{" "}
                   {tr(first ? "First contact" : "Elapsed")}{" "}
                   {(first?.t ?? t).toFixed(3)} s · {tr("Peak height")}{" "}
-                  {Math.max(...flight.map((v) => v.height)).toFixed(3)} m ·
-                  {tr("Horizontal displacement")}{" "}
+                  {peak.toFixed(3)} m ·{tr("Horizontal displacement")}{" "}
                   {Math.hypot(
                     last.p[0] - o.pos[0],
                     last.p[2] - o.pos[2],

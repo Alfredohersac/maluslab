@@ -62,11 +62,25 @@ import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "./style.css";
 
+import { route, urlFor, pageTitle } from "./routes";
+const entry = route(location.pathname);
+if (entry.id >= 0) selectLocale(entry.lang);
 const Workbench = React.lazy(() => import("./Workbench"));
 const useProject = create<{ p: Project; past: Project[]; future: Project[] }>(
   () => {
-    const index = Number(new URLSearchParams(location.search).get("experiment"));
-    return {p: preset(Number.isInteger(index) && index >= 0 && index < modes.length ? index : 0), past: [], future: []};
+    const index =
+      entry.id >= 0
+        ? entry.id
+        : Number(new URLSearchParams(location.search).get("experiment"));
+    return {
+      p: preset(
+        Number.isInteger(index) && index >= 0 && index < modes.length
+          ? index
+          : 0,
+      ),
+      past: [],
+      future: [],
+    };
   },
 );
 const storageKey = "RealityOS.projects.v1";
@@ -78,8 +92,9 @@ function saved(): Project[] {
   }
 }
 function Logo() {
+  const language = useLocale();
   return (
-    <a className="brand" href="/">
+    <a className="brand" href={urlFor(language === "tr" ? "en" : language)}>
       <img className="brandMark" src="/malus.svg" alt="" />
       <img className="brandName" src="/malus-word.svg" alt="MALUS" />
     </a>
@@ -88,16 +103,31 @@ function Logo() {
 function App() {
   const tr = useText(),
     lang = useLocale();
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.title =
-      "MALUS — " + translate("Programmable Reality Laboratory", lang);
-  }, [lang]);
+
   const { p, past, future } = useProject(),
     [i, select] = useState(0),
     [running, play] = useState(false),
     [speed, rate] = useState(1);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    const id = modes.indexOf(p.mode);
+    const specific =
+      id >= 0 &&
+      lang !== "tr" &&
+      (entry.id >= 0 || id !== 0 || location.search.includes("experiment="));
+    const path = specific ? urlFor(lang, id) : "/lab.html";
+    document.title = specific
+      ? pageTitle(lang, id)
+      : "MALUS — " + translate("Programmable Reality Laboratory", lang);
+    if (location.pathname !== path) {
+      window.history.replaceState(null, "", path);
+      const canonical = document.querySelector<HTMLLinkElement>(
+        'link[rel="canonical"]',
+      );
+      if (canonical) canonical.href = "https://maluslab.tech" + path;
+    }
+  }, [lang, p.mode]);
   const [world, setWorld] = useState(false),
     [modal, dialog] = useState(""),
     [sheet, panel] = useState(""),
@@ -273,6 +303,48 @@ function App() {
   const t = sim.index / fps;
   const change = (k: keyof typeof options) =>
     optionsSet({ ...options, [k]: !options[k] });
+  const explorerPanel = useMemo(
+    () => (
+      <Explorer
+        closePanel={closePanel}
+        {...{ p, i, select: choose, update, open, load }}
+      />
+    ),
+    [p, i, past, world, reset, lang, compact],
+  );
+  const inspectorPanel = useMemo(
+    () => (
+      <Inspector
+        closePanel={closePanel}
+        {...{
+          p,
+          i,
+          update,
+          patch,
+          world,
+          setWorld,
+          duplicate: () =>
+            add({
+              ...o,
+              id: newId(),
+              name: displayName(o, tr) + " " + tr("copy"),
+              customName: true,
+              pos: [o.pos[0] + 3, o.pos[1], o.pos[2]],
+            }),
+          remove: () =>
+            update(
+              {
+                ...p,
+                law: p.law?.id === o.id ? undefined : p.law,
+                items: p.items.filter((_, j) => i !== j),
+              },
+              0,
+            ),
+        }}
+      />
+    ),
+    [p, i, past, world, reset, lang, compact],
+  );
   const recent = sim.events.filter((e) => e.t <= t).at(-1);
   return (
     <main>
@@ -378,10 +450,7 @@ function App() {
       <div className="workspace" inert={!!modal}>
         {sheet && <div className="shade" onClick={() => panel("")} />}
         <aside className={"left " + (sheet === "left" ? "shown" : "")}>
-          <Explorer
-            closePanel={closePanel}
-            {...{ p, i, select: choose, update, open, load }}
-          />
+          {explorerPanel}
         </aside>
         <section className="scene" inert={!!sheet}>
           <Scene
@@ -490,34 +559,7 @@ function App() {
           </div>
         </section>
         <aside className={"right " + (sheet === "right" ? "shown" : "")}>
-          <Inspector
-            closePanel={closePanel}
-            {...{
-              p,
-              i,
-              update,
-              patch,
-              world,
-              setWorld,
-              duplicate: () =>
-                add({
-                  ...o,
-                  id: newId(),
-                  name: displayName(o, tr) + " " + tr("copy"),
-                  customName: true,
-                  pos: [o.pos[0] + 3, o.pos[1], o.pos[2]],
-                }),
-              remove: () =>
-                update(
-                  {
-                    ...p,
-                    law: p.law?.id === o.id ? undefined : p.law,
-                    items: p.items.filter((_, j) => i !== j),
-                  },
-                  0,
-                ),
-            }}
-          />
+          {inspectorPanel}
         </aside>
       </div>
       <div className="transport" inert={!!(sheet || modal)}>
@@ -788,4 +830,3 @@ R.init()
       </p>,
     ),
   );
-
